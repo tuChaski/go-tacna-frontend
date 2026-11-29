@@ -1,12 +1,15 @@
 /** Entrada exclusiva de QA local. Vite no la incluye en el build de producción.
  * No se importa desde la aplicación ni se usa como respaldo de una API caída. */
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { Inicio } from '../src/modulos/inicio/Inicio';
 import InicioSesion from '../src/modulos/autenticacion/InicioSesion';
 import { createRoot } from 'react-dom/client';
 import { ConsultaPublica } from '../src/modulos/consulta-publica/ConsultaPublica';
 import { AuthContext } from '../src/context/auth-context';
+import { ContextoTransporteSeguimiento } from '../src/modulos/seguimiento/contexto-seguimiento';
+import { transporteSeguimientoFicticio } from './transporte-seguimiento';
+import type { User } from '../src/types/auth';
 import { apiPublica } from '../src/services/api';
 import VisorMapaPublico from '../src/modulos/consulta-publica/VisorMapaPublico';
 import { adaptarRuta } from '../src/modulos/consulta-publica/contrato-publico';
@@ -21,6 +24,9 @@ const emitirOriginal = MapaLibre.prototype.fire;
 Object.defineProperty(MapaLibre.prototype, 'fire', { configurable: true, writable: true, value(this: MapaLibre, evento: unknown, ...argumentos: unknown[]) {
   if (evento && typeof evento === 'object' && 'type' in evento && evento.type === 'error' && 'error' in evento) {
     document.documentElement.dataset.errorMapa = evento.error instanceof Error ? evento.error.message : String(evento.error);
+  }
+  if (evento && typeof evento === 'object' && 'type' in evento && ['load', 'moveend'].includes(String(evento.type))) {
+    document.documentElement.dataset.camara = JSON.stringify({ centro: this.getCenter().toArray(), zoom: this.getZoom() });
   }
   return Reflect.apply(emitirOriginal, this, [evento, ...argumentos]);
 } });
@@ -121,4 +127,16 @@ const invitado = { user: null, token: null, isAuthenticated: false, isLoading: f
   sessionError: null, sessionNotice: null, login: accesoNoDisponible, register: accesoNoDisponible,
   logout: async () => false, retrySession: () => {} };
 const pantalla = new URLSearchParams(location.search).get('pantalla');
-createRoot(document.getElementById('root')!).render(<StrictMode>{modo === 'marcadores' ? <EscenaMarcadores /> : <AuthContext.Provider value={invitado}>{pantalla === 'inicio' ? <Inicio /> : pantalla === 'registro' || pantalla === 'login' ? <MemoryRouter><InicioSesion registro={pantalla === 'registro'} /></MemoryRouter> : <ConsultaPublica />}</AuthContext.Provider>}</StrictMode>);
+export function EscenaConSesion() {
+  const [usuario, establecerUsuario] = useState<User | null>(null);
+  useEffect(() => {
+    const cambiar = (evento: Event) => {
+      const id = (evento as CustomEvent<number | null>).detail;
+      establecerUsuario(id === null ? null : { id, nombre: 'QA', apellido: 'T060', email: 'qa@example.invalid', rol: 'admin_empresa', empresas: [{ id: 1, razonSocial: 'Empresa ficticia' }] });
+    };
+    window.addEventListener('qa-sesion', cambiar);
+    return () => window.removeEventListener('qa-sesion', cambiar);
+  }, []);
+  return <AuthContext.Provider value={{ ...invitado, user: usuario, isAuthenticated: usuario !== null }}>{pantalla === 'inicio' ? <Inicio /> : pantalla === 'registro' || pantalla === 'login' ? <MemoryRouter><InicioSesion registro={pantalla === 'registro'} /></MemoryRouter> : <ConsultaPublica />}</AuthContext.Provider>;
+}
+createRoot(document.getElementById('root')!).render(<StrictMode><ContextoTransporteSeguimiento.Provider value={transporteSeguimientoFicticio}>{modo === 'marcadores' ? <EscenaMarcadores /> : <EscenaConSesion />}</ContextoTransporteSeguimiento.Provider></StrictMode>);

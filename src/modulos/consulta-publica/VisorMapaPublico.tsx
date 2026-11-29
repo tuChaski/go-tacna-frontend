@@ -17,16 +17,16 @@ export default function VisorMapaPublico(props: SeleccionMapa) {
   return <InstanciaMapa key={intento} {...props} reintentar={() => establecerIntento(actual => actual + 1)} />;
 }
 
-function InstanciaMapa({ reintentar, ruta, micros, seleccionado, alSeleccionar }: SeleccionMapa & { reintentar: () => void }) {
+function InstanciaMapa({ reintentar, ruta, micros, seleccionado, alSeleccionar, presentacionMarcadores, flota }: SeleccionMapa & { reintentar: () => void }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const motor = useRef<ReturnType<typeof crearMotorMapa> | null>(null);
-  const actual = useRef({ ruta, micros, seleccionado, alSeleccionar });
+  const actual = useRef({ ruta, micros, seleccionado, alSeleccionar, presentacionMarcadores, flota });
   const [estado, establecerEstado] = useState<EstadoMapa>('cargando');
   useEffect(() => {
-    const seleccion = { ruta, micros, seleccionado, alSeleccionar };
+    const seleccion = { ruta, micros, seleccionado, alSeleccionar, presentacionMarcadores, flota };
     actual.current = seleccion;
     motor.current?.actualizar(seleccion);
-  }, [ruta, micros, seleccionado, alSeleccionar]);
+  }, [ruta, micros, seleccionado, alSeleccionar, presentacionMarcadores, flota]);
   useEffect(() => {
     let cancelado = false;
     // El import se espera antes de crear el mapa. StrictMode puede desmontar
@@ -52,11 +52,11 @@ function InstanciaMapa({ reintentar, ruta, micros, seleccionado, alSeleccionar }
     };
   }, []);
   const error = estado === 'teselas' || estado === 'grafico';
-  return <figure className="cp-visor" aria-label="Recorrido geográfico de la ruta">
+  return <figure className="cp-visor" aria-label={flota ? 'Ubicación de la flota de empresa' : 'Recorrido geográfico de la ruta'}>
     <div className="cp-herramientas-mapa">
       <span><IconoPublico nombre="ubicacion" tamano={16} /> Tacna, Perú</span>
       <button type="button" className="cp-boton cp-secundario" onClick={() => motor.current?.verRecorrido()} disabled={estado === 'cargando' || estado === 'grafico'}>
-        <IconoPublico nombre="encuadrar" tamano={16} />{ruta?.coordenadas.length ? 'Ver todo el recorrido' : 'Volver a Tacna'}
+        <IconoPublico nombre="encuadrar" tamano={16} />{flota ? 'Ver toda la flota' : ruta?.coordenadas.length ? 'Ver todo el recorrido' : 'Volver a Tacna'}
       </button>
     </div>
     <p className="cp-instrucciones-mapa" id="instrucciones-mapa">Arrastra para explorar. Usa + y − para cambiar el zoom. También puedes consultar todo desde el listado.</p>
@@ -71,7 +71,7 @@ function InstanciaMapa({ reintentar, ruta, micros, seleccionado, alSeleccionar }
       {error && <IconoPublico nombre="advertencia" tamano={20} />}<p>{mensajes[estado]}</p>
       {error && <button type="button" className="cp-boton cp-secundario" onClick={reintentar}><IconoPublico nombre="actualizar" tamano={16} />Reintentar mapa</button>}
     </div>}
-    <figcaption><span className="cp-leyenda-linea" aria-hidden="true" />{ruta?.coordenadas.length ? 'Recorrido registrado.' : ruta ? 'Mapa de referencia de Tacna.' : 'Selecciona una ruta para ver su recorrido.'}
+    <figcaption><span className="cp-leyenda-linea" aria-hidden="true" />{flota ? 'Últimas posiciones de la flota autorizada. Revisa la señal y la fecha.' : ruta?.coordenadas.length ? 'Recorrido registrado.' : ruta ? 'Mapa de referencia de Tacna.' : 'Selecciona una ruta para ver su recorrido.'}
       <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Informar un error del mapa</a>
     </figcaption>
   </figure>;

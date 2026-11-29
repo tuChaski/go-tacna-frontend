@@ -2,13 +2,15 @@
 
 Aplicación React, TypeScript y Vite. La web pública y el panel de administración se sirven junto con la API y Socket.IO cuando se usa Docker.
 
+El entorno local de Windows utiliza `http://localhost:8001/mapa` y `/login`. T060 integra el seguimiento público y el monitor de empresa con Socket.IO autenticado. El circuito autorizado se comprobó con Laravel, PostgreSQL y navegador reales en un stack aislado con coordenadas de QA. Ver [configuración y pruebas de seguimiento](src/modulos/seguimiento/README.md). PostgreSQL local está en `127.0.0.1:5432`.
+
 ## Abrir la aplicación con Docker
 
-Desde el repositorio hermano `../rutas-en-tiempo-real-infraestructura`:
+Desde el repositorio hermano `../go-tacna-infraestructura`:
 
 ```bash
 sudo systemctl start docker             # Manjaro, si el daemon está apagado
-cd ../rutas-en-tiempo-real-infraestructura
+cd ../go-tacna-infraestructura
 cp .env.example .env                    # solo si todavía no existe .env
 sudo docker compose up -d --build --wait
 ```
@@ -19,7 +21,7 @@ Abre `http://localhost:8001`. El panel de acceso está en `/login`. Nginx sirve 
 sudo docker compose up -d --build frontend nginx
 ```
 
-El build de Docker usa `VITE_API_BASE_URL=/api/v1` y `VITE_WS_URL=http://localhost:8001` definidos en el `.env` de infraestructura. Las variables `VITE_*` se insertan en el bundle durante la compilación; reconstruye si las cambias. Para abrir la web desde otro dispositivo, sigue las instrucciones de red del [README de infraestructura](../rutas-en-tiempo-real-infraestructura/README.md).
+El build de Docker usa `VITE_API_BASE_URL=/api/v1` y `VITE_WS_URL=http://localhost:8001` definidos en el `.env` de infraestructura. Las variables `VITE_*` se insertan en el bundle durante la compilación; reconstruye si las cambias. Para abrir la web desde otro dispositivo, sigue las instrucciones de red del [README de infraestructura](../go-tacna-infraestructura/README.md).
 
 ## Desarrollo con recarga inmediata
 
@@ -39,6 +41,8 @@ VITE_API_BASE_URL=http://localhost:8001/api/v1
 Reinicia Vite después de cambiar `.env.local`. No pongas contraseñas ni secretos en variables `VITE_*`, porque se incluyen en el navegador. Para detener Vite presiona `Ctrl+C`; Docker continúa ejecutando la API.
 
 ## Comandos del frontend
+
+El seguimiento público y el monitor de empresa están documentados en [T060: configuración y pruebas](src/modulos/seguimiento/README.md). Socket.IO usa el origen del gateway y `/socket.io/`; el namespace `/admin` valida la sesión y las empresas con Laravel.
 
 ```bash
 npm run build       # TypeScript y bundle de producción

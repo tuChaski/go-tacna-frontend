@@ -157,3 +157,13 @@ requiere coordinación con backend antes de declarar la tarea completamente cerr
 
 No se modificaron issues, estados del tablero ni ramas remotas. El commit y
 el push quedan a cargo de Alex; usar `Refs: T057`, sin cierre automático.
+
+## Continuidad T060
+
+La selección pública ahora puede recibir señal y posición por Socket.IO. El
+adaptador REST sigue devolviendo `posicion: null`; no se utiliza el historial
+privado para suplir datos faltantes. La actualización backend/develop `6112532`
+incorporó el recurso público mínimo: la última comprobación REST ya no detectó
+los datos personales que se documentaron en el incremento anterior. El circuito
+de seguimiento se verificó además con el stack real aislado de T060. Ver
+[contrato, estados y pruebas de T060](../seguimiento/README.md).

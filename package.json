@@ -16,6 +16,11 @@
     "test:publico:api": "node pruebas/integracion-consulta-publica.mjs",
     "test:mapa": "node --test pruebas/visor-mapa.test.mjs",
     "test:mapa:tipos": "tsc -p tsconfig.pruebas.json --noEmit",
+    "test:seguimiento": "node --test pruebas/seguimiento.test.mjs pruebas/flota-seguimiento.test.mjs",
+    "test:seguimiento:integracion": "node pruebas/integracion-seguimiento.mjs",
+    "test:seguimiento:web": "node pruebas/comprobacion-seguimiento.mjs",
+    "test:seguimiento:servidor": "node pruebas/comprobacion-servidor.mjs",
+    "test:seguimiento:completo": "node pruebas/integracion-t060-completa.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

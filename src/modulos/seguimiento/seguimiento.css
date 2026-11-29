@@ -1,0 +1,15 @@
+.sg-conexion { margin: 16px 0; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 14px; background: #f8fafc; color: #334155; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sg-conexion > div { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.sg-conexion svg { flex: 0 0 auto; margin-top: 2px; }
+.sg-conexion strong { font-size: 14px; }
+.sg-conexion p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+.sg-conectado { border-color: #a7d3c6; background: #f0fdf8; color: #16634a; }
+.sg-sin-conexion,.sg-configuracion { border-color: #e5c590; background: #fffbeb; color: #854d0e; }
+.sg-senal { display: grid; gap: 5px; font-size: 13px; color: #475569; line-height: 1.5; }
+.sg-senal > span:first-child { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+.sg-senal svg { flex: 0 0 auto; }
+.sg-senal-actualizada > span:first-child { color: #16634a; }
+.sg-senal-sin-senal > span:first-child,.sg-senal-ultima > span:first-child { color: #854d0e; }
+.sg-fecha { font-size: 12px; font-weight: 400; color: #475569; }
+.cp-marcador-historico { background: #475569 !important; border-style: dashed !important; }
+@media (max-width: 600px) { .sg-conexion { flex-direction: column; align-items: stretch; padding: 12px; } .sg-conexion button { width: 100%; } }

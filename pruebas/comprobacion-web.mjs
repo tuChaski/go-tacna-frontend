@@ -118,7 +118,7 @@ async function iniciar(zoom = 1) {
     await writeFile(join(salida, nombre + '.png'), Buffer.from(data, 'base64'));
     informe.capturas.push(nombre + '.png');
   }
-  return { cdp, evaluar, esperar, abrir, dimensiones, captura, version: version.Browser,
+  return { cdp, evaluar, esperar, abrir, dimensiones, captura, version: version.Browser, escrituras: informe.escrituras,
     async cerrar() {
       try { await enviar('Browser.close'); } catch { /* El cierre puede cerrar antes el socket. */ }
       socket.close();
@@ -134,6 +134,7 @@ async function iniciar(zoom = 1) {
   }
 }
 
+async function comprobarWeb() {
 let navegador;
 try {
   navegador = await iniciar();
@@ -218,3 +219,9 @@ try {
   await writeFile(join(salida, 'index.html'), '<!doctype html><html lang="es"><meta charset="utf-8"><title>Comprobación final Go Tacna</title><style>body{font:16px system-ui;max-width:1480px;margin:32px auto;padding:16px}pre{white-space:pre-wrap}figure{margin:24px 0}</style><h1>Comprobación final de Go Tacna</h1><pre>' + JSON.stringify({correcto:informe.correcto,navegador:informe.navegador,suites:informe.suites.map(s=>({nombre:s.nombre,resumen:s.texto.split('\n').at(-1)})),comprobaciones:informe.comprobaciones,error:informe.error},null,2).replaceAll('&','&amp;').replaceAll('<','&lt;') + '</pre>' + imagenes + '</html>');
   console.log('Informe y capturas: ' + salida);
 }
+}
+
+// T060 reutiliza el mismo lanzador aislado sin ejecutar las comprobaciones que
+// requieren la API local de T058. La ejecución directa conserva su recorrido.
+export { iniciar };
+if (import.meta.main) await comprobarWeb();
