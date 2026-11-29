@@ -56,9 +56,9 @@ export function adaptarMicro(valor: unknown, rutaId: number): MicroPublico {
     id: identificador(micro.id), placa: texto(micro.placa), rutaId,
     capacidad: typeof capacidad === 'number' && Number.isSafeInteger(capacidad) && capacidad > 0 ? capacidad : null,
     estado: micro.estado, empresa: empresaPublica(micro.empresa),
-    // Pendiente backend: no existe un DTO REST de posición pública autorizado.
-    // No usar posiciones, ultima_posicion ni datos del conductor como atajo.
-    // El visor admite el modelo mínimo para integrarlo cuando se acuerde.
+    // El catálogo no mezcla lecturas GPS con el estado del socket. T060 recibe
+    // la posición pública autorizada mediante route:joined/micro:position;
+    // nunca reconstruye ubicaciones desde historial o identidad del conductor.
     posicion: null,
   };
 }

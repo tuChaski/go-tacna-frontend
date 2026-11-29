@@ -4,9 +4,10 @@
  */
 import { useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { Building2, BusFront, Route as IconoRuta, Users } from 'lucide-react';
+import { Building2, BusFront, Radio, Route as IconoRuta, Users } from 'lucide-react';
 import type { User } from '../../types/auth';
 import { GestionRecurso } from './GestionRecurso';
+import { MonitoreoEmpresa } from '../seguimiento/MonitoreoEmpresa';
 import type { Recurso } from './datos-administracion';
 import '@fontsource-variable/inter';
 import './admin.css';
@@ -23,7 +24,7 @@ export function PanelAdministracion({ usuario, saliendo, alSalir }: { usuario: U
   return <div className="admin-preview">
     <div className="admin-shell">
       <aside className="admin-sidebar"><Link className="admin-brand" to={raiz}>Go Tacna</Link><p className="admin-profile">{general ? 'ADMINISTRACIÓN GENERAL' : 'ADMINISTRACIÓN DE EMPRESA'}</p>
-        <nav aria-label="Módulos administrativos">{modulos.map(modulo => <NavLink key={modulo.recurso} to={`${raiz}/${modulo.recurso}`}><modulo.icono size={20} aria-hidden="true" />{modulo.nombre}</NavLink>)}</nav>
+        <nav aria-label="Módulos administrativos">{modulos.map(modulo => <NavLink key={modulo.recurso} to={`${raiz}/${modulo.recurso}`}><modulo.icono size={20} aria-hidden="true" />{modulo.nombre}</NavLink>)}{!general && <NavLink to={`${raiz}/monitoreo`}><Radio size={20} aria-hidden="true" />Monitoreo</NavLink>}</nav>
         <button className="admin-button admin-outline admin-exit" disabled={saliendo} onClick={alSalir}>{saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}</button>
       </aside>
       <main className="admin-main" id="panel-administrativo">
@@ -33,8 +34,9 @@ export function PanelAdministracion({ usuario, saliendo, alSalir }: { usuario: U
             <option value="">Selecciona una empresa</option>{usuario.empresas.map(item => <option key={item.id} value={item.id}>{item.razonSocial}</option>)}
           </select></div>}
         {!general && !empresa ? <p className="admin-card">{usuario.empresas.length ? 'Selecciona una de tus empresas autorizadas para consultar y modificar sus registros.' : 'No tienes empresas vinculadas. Contacta al administrador general.'}</p>
-          : <Routes key={general ? 'general' : empresa?.id}>
+          : <Routes key={`${usuario.id}-${usuario.rol}-${general ? 'general' : empresa?.id}`}>
             <Route index element={<Navigate to={`${raiz}/${general ? 'empresas' : 'rutas'}`} replace />} />
+            {!general && empresa && <Route path="monitoreo" element={<MonitoreoEmpresa empresaId={empresa.id} />} />}
             {modulos.map(({ recurso }) => {
               const base = `${raiz}/${recurso}`;
               const vista = (modo: 'lista' | 'nuevo' | 'detalle' | 'editar' | 'cuentaNueva' | 'cuentaEditar') => <GestionRecurso key={`${recurso}-${modo}`} recurso={recurso} modo={modo} base={base} empresaId={empresa?.id} />;

@@ -178,3 +178,14 @@ test('montajes repetidos no conservan mapas o eventos anteriores', () => {
     assert.equal(t.mapa.eventos.size, 0); assert.equal(t.mapa.eliminaciones, 1);
   }
 });
+test('flota admite varias rutas, actualiza el mismo mapa y encuadra solo a petición', () => {
+  const t = transporte(), micros = [micro(1, 11), micro(2, 22)];
+  t.actualizar({ ruta: null, flota: { empresaId: 7 }, micros }); t.mapa.emitir('load');
+  assert.equal(t.marcadores.length, 2); const encuadres = t.mapa.encuadres.length;
+  t.actualizar({ ruta: null, flota: { empresaId: 7 }, micros: [micros[0], { ...micros[1], posicion: { ...posicion, latitud: -18.03 } }] });
+  assert.equal(t.marcadores.length, 2); assert.equal(t.mapa.encuadres.length, encuadres);
+  t.motor.verRecorrido(); assert.equal(t.mapa.encuadres.length, encuadres + 1); t.motor.destruir();
+});
+test('la fecha mínima REST admite microsegundos de Carbon y normaliza a milisegundos', () => {
+  assert.equal(validarPosicionPublica({ ...posicion, fecha: '2026-11-28T12:00:00.123456Z' }).fecha, '2026-11-28T12:00:00.123Z');
+});

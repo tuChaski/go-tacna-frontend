@@ -32,7 +32,7 @@ export function validarPosicionPublica(valor: unknown): PosicionPublica | null {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
   const { longitud, latitud, fecha } = valor as Record<string, unknown>;
   if (!coordenadaValida(longitud, latitud) || typeof fecha !== 'string'
-    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(fecha)
+    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(fecha)
     || !Number.isFinite(Date.parse(fecha))) return null;
   const [anio, mes, dia] = fecha.slice(0, 10).split('-').map(Number);
   if (mes < 1 || mes > 12 || dia < 1 || dia > new Date(Date.UTC(anio, mes, 0)).getUTCDate()) return null;

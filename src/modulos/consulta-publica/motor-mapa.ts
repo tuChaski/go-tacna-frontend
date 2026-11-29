@@ -4,11 +4,14 @@ import type { MicroPublico, RutaPublica } from './contrato-publico.ts';
 import { limitesRecorrido, validarPosicionPublica } from './datos-mapa.ts';
 import { CENTRO_TACNA, estiloMapaPublico, solicitudMapa } from './proveedor-mapa.ts';
 
+export type MicroMapa = Pick<MicroPublico, 'id' | 'placa' | 'rutaId' | 'posicion'>;
 export interface SeleccionMapa {
   ruta: RutaPublica | null;
-  micros: MicroPublico[];
+  micros: MicroMapa[];
   seleccionado: number | null;
   alSeleccionar: (id: number, origen: HTMLElement) => void;
+  presentacionMarcadores?: Record<number, { historico: boolean; texto: string }>;
+  flota?: { empresaId: number };
 }
 export type EstadoMapa = 'cargando' | 'listo' | 'teselas' | 'grafico';
 type Biblioteca = Pick<typeof MapLibre, 'Map' | 'Marker' | 'AttributionControl'>;
@@ -29,13 +32,16 @@ export function crearMotorMapa(lib: Biblioteca, contenedor: HTMLElement, avisar:
   mapa.touchZoomRotate.disableRotation();
   mapa.addControl(new lib.AttributionControl({ compact: false }), 'bottom-right');
   mapa.getCanvas().setAttribute('aria-label', 'Mapa de Tacna. Usa las flechas para desplazar y más o menos para acercar. Tab para salir.');
-  let dispuesto = false, destruido = false, falloTeselas = false, rutaEncuadrada: number | null = null;
+  let dispuesto = false, destruido = false, falloTeselas = false, alcanceEncuadrado = 'r:null';
   let trazadoAnterior: RutaPublica | null | undefined;
   let estado: SeleccionMapa = { ruta: null, micros: [], seleccionado: null, alSeleccionar: () => {} };
   const marcadores = new Map<number, { marcador: MapLibre.Marker; boton: HTMLButtonElement; clic: () => void }>();
 
   function verRecorrido() {
-    const limites = limitesRecorrido(estado.ruta?.coordenadas ?? []);
+    const coordenadas = estado.flota ? estado.micros.flatMap(m => {
+      const p = validarPosicionPublica(m.posicion); return p ? [p] : [];
+    }) : estado.ruta?.coordenadas ?? [];
+    const limites = limitesRecorrido(coordenadas.length === 1 ? [coordenadas[0], coordenadas[0]] : coordenadas);
     if (limites) mapa.fitBounds(limites, { padding: 40, maxZoom: 16, duration: 0 });
     else mapa.jumpTo({ center: CENTRO_TACNA, zoom: 12.5 });
   }
@@ -50,14 +56,15 @@ export function crearMotorMapa(lib: Biblioteca, contenedor: HTMLElement, avisar:
       (mapa.getSource('recorrido-publico') as MapLibre.GeoJSONSource).setData(datos);
       trazadoAnterior = ruta;
     }
-    if ((ruta?.id ?? null) !== rutaEncuadrada) {
-      rutaEncuadrada = ruta?.id ?? null;
+    const alcance = estado.flota ? `e:${estado.flota.empresaId}` : `r:${ruta?.id ?? null}`;
+    if (alcance !== alcanceEncuadrado) {
+      alcanceEncuadrado = alcance;
       verRecorrido();
     }
     const vigentes = new Set<number>();
     for (const micro of estado.micros) {
       const posicion = validarPosicionPublica(micro.posicion);
-      if (!ruta || micro.rutaId !== ruta.id || !posicion) continue;
+      if ((!estado.flota && (!ruta || micro.rutaId !== ruta.id)) || !posicion) continue;
       vigentes.add(micro.id);
       let registro = marcadores.get(micro.id);
       if (!registro) {
@@ -71,10 +78,11 @@ export function crearMotorMapa(lib: Biblioteca, contenedor: HTMLElement, avisar:
         marcadores.set(micro.id, registro);
       }
       registro.marcador.setLngLat([posicion.longitud, posicion.latitud]);
-      registro.boton.className = `cp-marcador${estado.seleccionado === micro.id ? ' cp-marcador-seleccionado' : ''}`;
-      registro.boton.setAttribute('aria-label', `Ver detalle del micro ${micro.placa}`);
+      const presentacion = estado.presentacionMarcadores?.[micro.id];
+      registro.boton.className = `cp-marcador${estado.seleccionado === micro.id ? ' cp-marcador-seleccionado' : ''}${presentacion?.historico ? ' cp-marcador-historico' : ''}`;
+      registro.boton.setAttribute('aria-label', `Ver detalle del micro ${micro.placa}${presentacion ? `. ${presentacion.texto}` : ''}`);
       registro.boton.setAttribute('aria-pressed', String(estado.seleccionado === micro.id));
-      registro.boton.title = micro.placa;
+      registro.boton.title = `${micro.placa}${presentacion ? `. ${presentacion.texto}` : ''}`;
     }
     for (const [id, registro] of marcadores) {
       if (vigentes.has(id)) continue;
